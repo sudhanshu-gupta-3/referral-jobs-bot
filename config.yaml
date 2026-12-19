@@ -170,13 +170,13 @@ platforms:
   mercor:
     display_name: Mercor
     enabled: true
-    job_link: "https://work.mercor.com/jobs/{id}?referralCode=PASTE_YOUR_CODE"
+    job_link: "https://t.mercor.com/qUeif"
     invite_link: "PASTE_YOUR_MERCOR_REFERRAL_LINK"
 
   micro1:
     display_name: micro1
     enabled: true
-    job_link: "PASTE (e.g. https://jobs.micro1.ai/post/{id}?referralCode=YOUR_CODE)"
+    job_link: "https://refer.micro1.ai/referral/jobs?referralCode=2e131f3f-2f89-48ba-9452-a63c2f9edbaf&utm_source=referral&utm_medium=share&utm_campaign=job_referral"
     invite_link: "PASTE_YOUR_MICRO1_REFERRAL_LINK"
 
   alignerr:
