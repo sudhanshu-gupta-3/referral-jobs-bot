@@ -62,8 +62,8 @@ python bot.py --test         # with env vars set: posts 1 sample job per platfor
 ```
 
 ## Settings worth knowing
-- `include_keywords` - only post matching jobs (e.g. software, data, llm, python).
-- `exclude_keywords` - never post matching jobs.
+- `include_keywords` - only post jobs whose TITLE has one of these words (set to AI, LLM, SE, data, annotation, generalist roles). Whole-word match.
+- `exclude_keywords` - never post jobs whose title has these (removes mechanical/electrical engineers, medical coders).
 - `max_posts_per_run` - cap per run; extra jobs go out on the next run.
 - `encouragement_messages` - nudge lines added to each post (one per job, rotating).
 - `show_spots_left_below` - show "Only N spots left" when the platform reports it (Mercor).

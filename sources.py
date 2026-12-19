@@ -146,7 +146,7 @@ def fetch_alignerr() -> list[Job]:
         url = "https://www.alignerr.com/jobs" + (f"?page={page}" if page > 1 else "")
         r = session.get(url, timeout=TIMEOUT)
         r.raise_for_status()
-        soup = BeautifulSoup(r.text, "html.parser")
+        soup = BeautifulSoup(r.content, "html.parser")
         added = 0
         for a in soup.select('a[href^="/jobs/"]'):
             jid = a["href"].rsplit("/", 1)[-1]
@@ -179,7 +179,7 @@ def fetch_alignerr() -> list[Job]:
 def fetch_outlier() -> list[Job]:
     r = session.get("https://outlier.ai/", timeout=TIMEOUT)
     r.raise_for_status()
-    soup = BeautifulSoup(r.text, "html.parser")
+    soup = BeautifulSoup(r.content, "html.parser")
     jobs, seen = [], set()
     for a in soup.select('a[href*="app.outlier.ai/opportunities/"]'):
         m = re.search(r"opportunities/(\d+)", a["href"])
@@ -208,7 +208,7 @@ def fetch_outlier() -> list[Job]:
 def fetch_mindrift() -> list[Job]:
     r = session.get("https://mindrift.ai/apply", timeout=TIMEOUT)
     r.raise_for_status()
-    soup = BeautifulSoup(r.text, "html.parser")
+    soup = BeautifulSoup(r.content, "html.parser")
     jobs, seen = [], set()
     for a in soup.select('a[href*="apply.workable.com/toloka-ai/j/"]'):
         m = re.search(r"/j/([A-Z0-9]+)", a["href"])

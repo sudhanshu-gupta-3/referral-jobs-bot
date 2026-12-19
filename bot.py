@@ -14,6 +14,7 @@ import argparse
 import html
 import json
 import os
+import re
 import sys
 import time
 import zlib
@@ -50,13 +51,24 @@ def referral_link(job: Job, pcfg: dict) -> tuple[str, bool]:
     return job.url, False
 
 
+def _kw_regex(words: list[str]):
+    """Whole-word match, so 'ai' doesn't match 'paid' and 'ml' doesn't match 'html'."""
+    words = [w.strip().lower() for w in words if w and w.strip()]
+    if not words:
+        return None
+    alts = "|".join(re.escape(w) for w in sorted(words, key=len, reverse=True))
+    return re.compile(r"(?<![a-z0-9])(" + alts + r")(?![a-z0-9])", re.I)
+
+
 def wanted(job: Job, cfg: dict, pcfg: dict) -> bool:
-    text = job.search_text()
-    include = [k.lower() for k in (pcfg.get("include_keywords") or cfg.get("include_keywords") or [])]
-    exclude = [k.lower() for k in (cfg.get("exclude_keywords") or []) + (pcfg.get("exclude_keywords") or [])]
-    if include and not any(k in text for k in include):
+    """Filter on the job TITLE only: descriptions on these platforms almost all
+    mention 'AI', and category tags are too broad, so both would let everything through."""
+    text = job.title
+    include = _kw_regex(pcfg.get("include_keywords") or cfg.get("include_keywords") or [])
+    exclude = _kw_regex((cfg.get("exclude_keywords") or []) + (pcfg.get("exclude_keywords") or []))
+    if include and not include.search(text):
         return False
-    return not any(k in text for k in exclude)
+    return not (exclude and exclude.search(text))
 
 
 # ---------------------------------------------------------------- message

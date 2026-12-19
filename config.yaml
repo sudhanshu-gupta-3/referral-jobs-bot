@@ -17,13 +17,114 @@
 max_posts_per_run: 15        # extra new jobs wait for the next run (every ~10 min)
 seconds_between_posts: 4     # Telegram allows ~20 posts/min in a channel
 
-# Only post jobs whose title/description/tags contain one of these words.
-# Leave empty [] to post everything.
-include_keywords: []
-# e.g. include_keywords: [software, engineer, developer, python, coding, data, ai, llm, machine learning, generalist, writer]
+# Only post jobs whose TITLE contains one of these words/phrases (whole-word
+# match, case doesn't matter). Leave empty [] to post everything.
+include_keywords:
+  # AI / LLM
+  - ai
+  - a.i.
+  - llm
+  - llms
+  - gpt
+  - genai
+  - generative
+  - machine learning
+  - ml
+  - mlops
+  - deep learning
+  - nlp
+  - computer vision
+  - prompt
+  - prompts
+  - rlhf
+  - ai agent
+  - ai agents
+  - chatbot
+  # software engineering
+  - software
+  - engineer
+  - engineering
+  - developer
+  - programmer
+  - programming
+  - coding
+  - coder
+  - code
+  - python
+  - java
+  - javascript
+  - typescript
+  - c++
+  - golang
+  - rust
+  - sql
+  - full stack
+  - full-stack
+  - backend
+  - frontend
+  - devops
+  - swe
+  - sde
+  - web
+  - mobile
+  - ios
+  - android
+  - cloud
+  - cybersecurity
+  - qa
+  - tester
+  - testing
+  # data
+  - data
+  - dataset
+  - analyst
+  - analytics
+  - data scientist
+  - statistician
+  # annotation / evaluation / generalist
+  - annotation
+  - annotator
+  - annotate
+  - labeling
+  - labelling
+  - labeler
+  - tagging
+  - transcription
+  - transcriber
+  - evaluator
+  - evaluation
+  - rater
+  - red teaming
+  - red-teaming
+  - generalist
+  - general inbound
+  - trainer
+  - tutor
+  - writer
+  - writing
+  - linguist
+  - linguistic
 
-# Never post jobs containing these words.
-exclude_keywords: []
+# Never post jobs whose title contains these (wins over include_keywords).
+# These remove non-software engineers and medical billing "coders".
+exclude_keywords:
+  - mechanical
+  - electrical
+  - civil
+  - chemical
+  - structural
+  - hvac
+  - petroleum
+  - mining
+  - aerospace
+  - semiconductor
+  - inpatient
+  - outpatient
+  - medical coder
+  - medical coding
+  - coding specialist
+  - ccs
+  - cpc
 
 # ----------------------------------------------------------------------------
 # Pinned "join with my referral links" post. Re-posted and re-pinned every
