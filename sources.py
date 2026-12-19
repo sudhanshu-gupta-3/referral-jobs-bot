@@ -33,6 +33,7 @@ class Job:
     summary: str = ""      # short plain-text description
     posted_at: str = ""    # ISO-ish string, used only for ordering
     tags: list[str] = field(default_factory=list)
+    spots_left: int | None = None  # real remaining openings, when the platform says
 
     def search_text(self) -> str:
         return " ".join([self.title, self.summary, " ".join(self.tags)]).lower()
@@ -92,6 +93,7 @@ def fetch_mercor() -> list[Job]:
             summary=_clean(re.sub(r"\*\*About the Role\*\*", "", l.get("description") or ""), 220),
             posted_at=l.get("postedAt") or l.get("createdAt") or "",
             tags=[l.get("listingDomain") or ""],
+            spots_left=l.get("remainingSlots"),
         ))
     return jobs
 

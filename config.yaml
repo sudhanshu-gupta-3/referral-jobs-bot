@@ -49,6 +49,19 @@ invite_post:
       link: "PASTE_YOUR_TURING_REFERRAL_LINK"
       note: "Coding & AI-training roles"
 
+# Encouraging line added to every job post (one is picked per job, rotating).
+# Add, edit or remove lines freely; set to [] to turn it off.
+encouragement_messages:
+  - "Openings like this can close without notice. Apply now and finish the interview/assessment today!"
+  - "Don't stop at sign-up: complete your profile and assessment in one go while it's fresh."
+  - "Block 30 minutes today and finish every step. An unfinished application can't get picked."
+  - "Applying is step one; the interview/assessment is what counts. Get it done today!"
+  - "You've got this! Finish the full application today instead of leaving it for later."
+  - "Do it now: resume, profile, assessment. The sooner you finish, the sooner you can start earning."
+
+# Show "Only N spots left" when the platform reports N at or below this (Mercor does).
+show_spots_left_below: 10
+
 # Optional line added at the bottom of every post.
 message_footer: "Join for daily AI-training jobs: @PASTE_YOUR_CHANNEL"
 

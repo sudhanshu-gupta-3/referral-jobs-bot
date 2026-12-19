@@ -16,6 +16,7 @@ import json
 import os
 import sys
 import time
+import zlib
 from pathlib import Path
 
 import requests
@@ -71,6 +72,13 @@ def build_message(job: Job, cfg: dict, pcfg: dict) -> tuple[str, dict]:
         lines.append(f"📍 {e(meta)}")
     if job.summary:
         lines += ["", e(job.summary)]
+    nudges = [m for m in (cfg.get("encouragement_messages") or []) if m]
+    if nudges or job.spots_left:
+        lines.append("")
+    if job.spots_left and job.spots_left <= int(cfg.get("show_spots_left_below", 10)):
+        lines.append(f"⏳ <b>Only {job.spots_left} spot{'s' if job.spots_left != 1 else ''} left</b>")
+    if nudges:  # same job always gets the same line; different jobs rotate
+        lines.append(f"⚡ {e(nudges[zlib.crc32(job.id.encode()) % len(nudges)])}")
     lines += ["", f'👉 <a href="{e(link)}">Apply here</a>']
     invite = (pcfg.get("invite_link") or "").strip()
     if invite and PLACEHOLDER not in invite and not is_ref:

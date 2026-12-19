@@ -65,6 +65,8 @@ python bot.py --test         # with env vars set: posts 1 sample job per platfor
 - `include_keywords` - only post matching jobs (e.g. software, data, llm, python).
 - `exclude_keywords` - never post matching jobs.
 - `max_posts_per_run` - cap per run; extra jobs go out on the next run.
+- `encouragement_messages` - nudge lines added to each post (one per job, rotating).
+- `show_spots_left_below` - show "Only N spots left" when the platform reports it (Mercor).
 - If a platform changes its website, its fetch fails or returns 0 jobs: that platform is
   skipped and the others keep working. Check the Actions log.
 - GitHub turns off scheduled workflows in repos with no activity for 60 days. The bot's own
