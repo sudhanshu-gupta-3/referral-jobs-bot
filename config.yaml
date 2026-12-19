@@ -170,14 +170,16 @@ platforms:
   mercor:
     display_name: Mercor
     enabled: true
-    job_link: "https://t.mercor.com/qUeif"
-    invite_link: "PASTE_YOUR_MERCOR_REFERRAL_LINK"
+    # per-job link built from your referral code (5dd49455-...), checked: Mercor keeps the code
+    job_link: "https://work.mercor.com/jobs/{id}?referralCode=5dd49455-366a-a9ad-2152-e80b8523bf27&utm_source=referral&utm_medium=share&utm_campaign=job_referral"
+    invite_link: "https://t.mercor.com/qUeif"
 
   micro1:
     display_name: micro1
     enabled: true
-    job_link: "https://refer.micro1.ai/referral/jobs?referralCode=2e131f3f-2f89-48ba-9452-a63c2f9edbaf&utm_source=referral&utm_medium=share&utm_campaign=job_referral"
-    invite_link: "PASTE_YOUR_MICRO1_REFERRAL_LINK"
+    # same per-job format micro1's own referral page generates for your code
+    job_link: "https://jobs.micro1.ai/post/{id}?referralCode=2e131f3f-2f89-48ba-9452-a63c2f9edbaf&utm_source=referral&utm_medium=share&utm_campaign=job_referral"
+    invite_link: "https://refer.micro1.ai/referral/jobs?referralCode=2e131f3f-2f89-48ba-9452-a63c2f9edbaf&utm_source=referral&utm_medium=share&utm_campaign=job_referral"
 
   alignerr:
     display_name: Alignerr
