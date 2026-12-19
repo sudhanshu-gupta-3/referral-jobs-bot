@@ -1,0 +1,86 @@
+# ----------------------------------------------------------------------------
+# Referral Jobs Bot settings
+#
+# For every platform you can set:
+#   job_link:    your referral link for ONE job, with the job's id/url swapped in.
+#                Placeholders: {id} = job id, {url} = plain job url.
+#                Open any job on the platform, click "Refer"/"Share", copy the link,
+#                then replace the job id part with {id}. Leave the word PASTE in it
+#                until you've done this; the bot then posts the plain job link.
+#   invite_link: your general "join the platform" referral link. Shown under each
+#                job when job_link isn't set, and listed in the pinned invite post.
+#   enabled:     false to stop watching that platform.
+#   check_every_minutes: optional, check this platform less often than every run.
+#   include_keywords / exclude_keywords: optional per-platform filters.
+# ----------------------------------------------------------------------------
+
+max_posts_per_run: 15        # extra new jobs wait for the next run (every ~10 min)
+seconds_between_posts: 4     # Telegram allows ~20 posts/min in a channel
+
+# Only post jobs whose title/description/tags contain one of these words.
+# Leave empty [] to post everything.
+include_keywords: []
+# e.g. include_keywords: [software, engineer, developer, python, coding, data, ai, llm, machine learning, generalist, writer]
+
+# Never post jobs containing these words.
+exclude_keywords: []
+
+# ----------------------------------------------------------------------------
+# Pinned "join with my referral links" post. Re-posted and re-pinned every
+# repost_every_days so new members see it. It lists the links below PLUS the
+# invite_link of every job platform further down (include_job_platforms).
+# The bot needs the "Pin messages" admin right in your channel.
+# ----------------------------------------------------------------------------
+invite_post:
+  enabled: true
+  repost_every_days: 7
+  include_job_platforms: true
+  title: "📌 Join these AI-training platforms with my referral links"
+  text: "Sign up through these links, finish the profile/assessment, and new jobs get posted here as soon as they open."
+  links:
+    # Platforms that don't post individual jobs: just share the invite link.
+    - name: DataAnnotation
+      link: "PASTE_YOUR_DATAANNOTATION_REFERRAL_LINK"
+      note: "Remote AI-training tasks (coding, writing, maths)"
+    - name: Handshake AI
+      link: "PASTE_YOUR_HANDSHAKE_AI_REFERRAL_LINK"
+      note: "Remote AI-training projects"
+    - name: Turing
+      link: "PASTE_YOUR_TURING_REFERRAL_LINK"
+      note: "Coding & AI-training roles"
+
+# Optional line added at the bottom of every post.
+message_footer: "Join for daily AI-training jobs: @PASTE_YOUR_CHANNEL"
+
+platforms:
+  mercor:
+    display_name: Mercor
+    enabled: true
+    job_link: "https://work.mercor.com/jobs/{id}?referralCode=PASTE_YOUR_CODE"
+    invite_link: "PASTE_YOUR_MERCOR_REFERRAL_LINK"
+
+  micro1:
+    display_name: micro1
+    enabled: true
+    job_link: "PASTE (e.g. https://jobs.micro1.ai/post/{id}?referralCode=YOUR_CODE)"
+    invite_link: "PASTE_YOUR_MICRO1_REFERRAL_LINK"
+
+  alignerr:
+    display_name: Alignerr
+    enabled: true
+    job_link: "PASTE (e.g. https://www.alignerr.com/jobs/{id}?ref=YOUR_CODE)"
+    invite_link: "PASTE_YOUR_ALIGNERR_REFERRAL_LINK"
+
+  outlier:
+    display_name: Outlier
+    enabled: true
+    job_link: "PASTE"
+    invite_link: "PASTE_YOUR_OUTLIER_REFERRAL_LINK"
+
+  mindrift:
+    display_name: Mindrift
+    enabled: true
+    # most Mindrift roles are in-person studies in New York / Los Angeles:
+    exclude_keywords: [in-person, on-site, nyc, new york, los angeles]
+    job_link: "PASTE"
+    invite_link: "PASTE_YOUR_MINDRIFT_REFERRAL_LINK"
