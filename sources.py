@@ -6,9 +6,12 @@ and register it in SOURCES at the bottom of this file.
 from __future__ import annotations
 
 import re
+import time
 from dataclasses import dataclass, field
 
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 from bs4 import BeautifulSoup
 
 UA = (
@@ -19,6 +22,10 @@ TIMEOUT = 30
 
 session = requests.Session()
 session.headers.update({"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9"})
+# Retry dropped connections / rate limits / server errors with growing waits (2s, 4s, 8s, 16s).
+_retry = Retry(total=4, connect=4, read=4, backoff_factor=2, status_forcelist=(429, 500, 502, 503, 504),
+               allowed_methods=None, respect_retry_after_header=False)
+session.mount("https://", HTTPAdapter(max_retries=_retry))
 
 
 @dataclass
@@ -231,10 +238,62 @@ def fetch_mindrift() -> list[Job]:
         ))
     return jobs
 
+# --------------------------------------------------------------------------
+# Braintrust: server-rendered cards on app.usebraintrust.com/jobs?page=N
+# Freelance + full-time tech roles (software, data, design) at companies.
+# --------------------------------------------------------------------------
+def fetch_braintrust() -> list[Job]:
+    jobs, seen = [], set()
+    for page in range(1, 31):
+        url = "https://app.usebraintrust.com/jobs" + (f"?page={page}" if page > 1 else "")
+        r = session.get(url, timeout=TIMEOUT)
+        r.raise_for_status()
+        soup = BeautifulSoup(r.content, "html.parser")
+        added = 0
+        for a in soup.select('a[href^="/jobs/"]'):
+            m = re.match(r"/jobs/(\d+)", a["href"])
+            if not m or m.group(1) in seen:
+                continue
+            title = " ".join(a.stripped_strings)
+            if not title or title.lower() == "view job":
+                continue
+            seen.add(m.group(1))
+            added += 1
+            card = a.parent.parent.parent
+            parts = list(card.stripped_strings)
+            i = parts.index(title) if title in parts else 0
+            before, after = parts[:i], parts[i + 1:]
+            if "View job" in after:
+                stop = after.index("View job")
+                info, skills = after[:stop], [x for x in after[stop + 1:] if x != "Expand details"]
+            else:
+                info, skills = after[:4], []
+            pay = next((x for x in info if "$" in x), "")
+            rest = [x for x in info if x != pay]
+            kind = next((x for x in before if x in ("Employee", "Freelance", "Contract")), "")
+            jobs.append(Job(
+                platform="braintrust",
+                id=m.group(1),
+                title=_clean(title),
+                url=f"https://app.usebraintrust.com/jobs/{m.group(1)}/",
+                pay=pay,
+                location=" · ".join(rest[:1]),
+                commitment=" · ".join(x for x in [{"Employee": "full-time employee"}.get(kind, kind.lower()),
+                                                   rest[2] if len(rest) > 2 else ""] if x),
+                summary=("Skills: " + ", ".join(skills[:6])) if skills else "",
+                tags=[x for x in before if x not in (kind, "New")],
+            ))
+        if added == 0:
+            break
+        time.sleep(1.5)
+    return jobs
+
+
 SOURCES = {
     "mercor": fetch_mercor,
     "micro1": fetch_micro1,
     "alignerr": fetch_alignerr,
     "outlier": fetch_outlier,
     "mindrift": fetch_mindrift,
+    "braintrust": fetch_braintrust,
 }

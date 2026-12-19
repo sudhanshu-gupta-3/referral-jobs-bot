@@ -10,9 +10,10 @@ Telegram channel with your referral link. Runs free on GitHub Actions every ~10 
 | Alignerr | alignerr.com/jobs pages | ~60+ |
 | Outlier | featured roles on outlier.ai (full list needs login) | ~5 |
 | Mindrift | roles listed on mindrift.ai/apply (in-person NYC/LA studies filtered out) | ~22, 2 remote |
+| Braintrust | app.usebraintrust.com/jobs pages (software/data/design jobs at companies) | ~170 |
 
 **Pinned invite post:** platforms without public job posts (DataAnnotation, Handshake AI,
-Turing) plus every platform's `invite_link` go into one "join with my referral links"
+Turing, Crossing Hurdles, Deccan Experts) plus every platform's `invite_link` go into one "join with my referral links"
 message. The bot posts and pins it, then re-posts and re-pins it every 7 days.
 `python bot.py --invite-now` posts it immediately.
 
@@ -40,7 +41,8 @@ https://work.mercor.com/jobs/{id}?referralCode=abc123            (what you paste
 If a platform only gives a single "invite a friend" link, put it in `invite_link`
 instead; it will be shown under each job. Anything still containing `PASTE` is ignored.
 Also set `message_footer` to your channel name (or delete the line), and fill the
-`invite_post.links` (DataAnnotation, Handshake AI, Turing) with your invite links.
+`invite_post.links` (DataAnnotation, Handshake AI, Turing, Crossing Hurdles, Deccan Experts)
+with your invite links.
 
 ### 3. GitHub
 1. Create a **public** repo (public repos get unlimited free Actions minutes; a private

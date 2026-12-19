@@ -149,6 +149,12 @@ invite_post:
     - name: Turing
       link: "PASTE_YOUR_TURING_REFERRAL_LINK"
       note: "Coding & AI-training roles"
+    - name: Crossing Hurdles
+      link: "PASTE_YOUR_CROSSING_HURDLES_REFERRAL_LINK"
+      note: "AI trainer, evaluator & software engineer roles"
+    - name: Deccan Experts (Soul AI)
+      link: "PASTE_YOUR_DECCAN_EXPERTS_REFERRAL_LINK"
+      note: "Indian AI-training platform: coding, maths, languages"
 
 # Encouraging line added to every job post (one is picked per job, rotating).
 # Add, edit or remove lines freely; set to [] to turn it off.
@@ -200,3 +206,11 @@ platforms:
     exclude_keywords: [in-person, on-site, nyc, new york, los angeles]
     job_link: "PASTE"
     invite_link: "PASTE_YOUR_MINDRIFT_REFERRAL_LINK"
+
+  braintrust:
+    display_name: Braintrust
+    enabled: true
+    check_every_minutes: 30   # ~9 pages per check, so not every run
+    # Freelance & full-time software/data/design jobs at companies (not AI-training gigs).
+    job_link: "PASTE"
+    invite_link: "PASTE_YOUR_BRAINTRUST_REFERRAL_LINK"
