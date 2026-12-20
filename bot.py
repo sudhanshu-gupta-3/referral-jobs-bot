@@ -233,12 +233,94 @@ def maybe_post_invites(cfg: dict, token: str, chat_id: str, dry: bool, force: bo
     print("[invite post] posted and pinned")
 
 
+# ---------------------------------------------------------------- one-off showcase
+def open_to_india(job: Job) -> bool:
+    """True if the job looks open to applicants in India (remote with no country limit, or India listed)."""
+    title, loc = job.title.lower(), job.location.lower()
+    if "india" in loc or "india" in title:
+        return True
+    if any(w in title for w in ("on-site", "onsite", "in-person", "hybrid")):
+        return False
+    if " only" in loc or "only " in loc:
+        return False
+    # descriptions like "Texas-based developers", "Boston-area", "US-based professionals"
+    if re.search(r"\b[\w.]+[- ](based|area|residents?)\b", job.summary, re.I) and "india" not in job.summary.lower():
+        return False
+    head = loc.split("·")[0].strip()
+    if head in ("", "remote", "anywhere", "worldwide", "global") or "anywhere" in loc or "worldwide" in loc:
+        return True
+    # a remote job listing specific countries ("Remote · Brazil, Canada") or a city/country only
+    return False
+
+
+def _showcase_rank(job: Job, pcfg: dict) -> tuple:
+    _, has_ref = referral_link(job, pcfg)
+    return (not has_ref,)
+
+
+def showcase(cfg, platforms, n, token, chat_id, dry, delay) -> int:
+    """Post a header, N open jobs (spread across platforms) and a closing message.
+    Doesn't touch state: these jobs are already known, so they won't be re-posted later."""
+    sc = cfg.get("showcase") or {}
+    pools = []
+    for key, pcfg in platforms.items():
+        pcfg = pcfg or {}
+        if not pcfg.get("enabled", True) or key not in SOURCES:
+            continue
+        try:
+            jobs = [j for j in SOURCES[key]() if wanted(j, cfg, pcfg) and open_to_india(j)]
+        except Exception as ex:
+            print(f"[{key}] FETCH FAILED: {ex}")
+            continue
+        jobs.sort(key=lambda j: j.posted_at or "", reverse=True)  # newest first
+        # drop duplicate titles (some platforms repeat a role per city)
+        uniq, titles = [], set()
+        for j in jobs:
+            if j.title.lower() not in titles:
+                titles.add(j.title.lower())
+                uniq.append(j)
+        if uniq:
+            weight = int(pcfg.get("showcase_weight", 1 if _showcase_rank(uniq[0], pcfg)[0] else 2))
+            pools.append((key, pcfg, uniq, weight))
+        print(f"[{key}] {len(uniq)} open matching jobs open to India")
+
+    # round-robin, platforms with your per-job referral link get 2 picks per round
+    picked = []
+    while len(picked) < n and any(p[2] for p in pools):
+        for key, pcfg, jobs, weight in pools:
+            for _ in range(weight):
+                if jobs and len(picked) < n:
+                    picked.append((jobs.pop(0), pcfg))
+
+    header = sc.get("header") or "📢 <b>Currently open roles</b>\n\nHere are some roles you can apply to right now 👇"
+    closing = sc.get("closing") or ("✅ <b>That's the current list.</b>\n\nLatest jobs will be posted here as soon as "
+                                     "they arrive. Turn on notifications 🔔 so you don't miss them!")
+    posts = [build_message(j, cfg, p) for j, p in picked]
+    posts = [(t.replace("🆕", "💼", 1), m) for t, m in posts]  # not new, just open
+    messages = [(header, None)] + posts + [(closing, None)]
+    for text, markup in messages:
+        if dry:
+            print("-" * 60 + "\n" + text)
+            continue
+        try:
+            send(token, chat_id, text, markup)
+        except Exception as ex:
+            print(f"showcase post failed: {ex}")
+            return 1
+        time.sleep(delay)
+    print(f"showcase: {len(picked)} jobs {'printed (dry run)' if dry else 'posted'}: "
+          + ", ".join(f"{j.platform}" for j, _ in picked))
+    return 0
+
+
 # ---------------------------------------------------------------- main
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="print instead of posting")
     ap.add_argument("--test", action="store_true", help="post one sample job per platform")
     ap.add_argument("--invite-now", action="store_true", help="post + pin the invite message now")
+    ap.add_argument("--showcase", type=int, metavar="N", default=0,
+                    help="one-off: post N currently open jobs between a header and a closing message")
     args = ap.parse_args()
 
     cfg = yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8")) or {}
@@ -259,6 +341,9 @@ def main() -> int:
     if not dry and not check_telegram(token, chat_id):
         dry = True
         print("-> Telegram not usable: checking jobs but NOT posting or saving this run")
+
+    if args.showcase:
+        return showcase(cfg, platforms, args.showcase, token, chat_id, dry, delay)
 
     state = load_state()
     meta = load_meta()
