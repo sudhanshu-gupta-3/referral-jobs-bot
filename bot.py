@@ -127,6 +127,35 @@ def send(token: str, chat_id: str, text: str, markup: dict | None = None) -> int
     return tg(token, "sendMessage", payload).get("message_id", 0)
 
 
+def check_telegram(token: str, chat_id: str) -> bool:
+    """Say clearly what's wrong if the token or channel setup is broken (never prints the token)."""
+    try:
+        me = requests.get(f"https://api.telegram.org/bot{token}/getMe", timeout=30)
+    except Exception as ex:
+        print(f"[telegram] could not reach Telegram: {ex}")
+        return False
+    if not me.ok:
+        print(f"[telegram] BOT TOKEN REJECTED ({me.status_code}). Copy it again from @BotFather "
+              f"(/mybots -> your bot -> API Token) into the TELEGRAM_BOT_TOKEN secret. "
+              f"Token shape seen: {len(token)} chars, {'has' if ':' in token else 'MISSING'} ':'")
+        return False
+    bot_user = me.json()["result"]["username"]
+    try:
+        chat = tg(token, "getChat", {"chat_id": chat_id})
+        member = tg(token, "getChatMember", {"chat_id": chat_id, "user_id": me.json()["result"]["id"]})
+    except Exception as ex:
+        print(f"[telegram] bot @{bot_user} OK, but channel {chat_id!r} problem: {ex}\n"
+              f"  -> check TELEGRAM_CHAT_ID (e.g. @freelancers_op) and that the bot is an admin there")
+        return False
+    if member.get("status") != "administrator" or not member.get("can_post_messages", True):
+        print(f"[telegram] @{bot_user} is not an admin with 'Post messages' in {chat_id}")
+        return False
+    if not member.get("can_pin_messages", False):
+        print(f"[telegram] note: @{bot_user} can't pin in {chat_id} (turn on 'Pin messages')")
+    print(f"[telegram] OK: @{bot_user} -> {chat.get('title')} ({chat_id})")
+    return True
+
+
 # ---------------------------------------------------------------- pinned invite post
 META_FILE = ROOT / "state" / "meta.json"
 
@@ -216,11 +245,19 @@ def main() -> int:
     max_posts = int(cfg.get("max_posts_per_run", 15))
     delay = float(cfg.get("seconds_between_posts", 4))
 
-    token = os.environ.get("TELEGRAM_BOT_TOKEN", "")
-    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "") or str(cfg.get("telegram_chat_id") or "")
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip().strip('"').strip("'")
+    if token.lower().startswith("bot") and ":" in token[3:]:
+        token = token[3:]  # pasted as "bot123:ABC" -> "123:ABC"
+    chat_id = (os.environ.get("TELEGRAM_CHAT_ID", "") or str(cfg.get("telegram_chat_id") or "")).strip()
+    if chat_id and not chat_id.startswith(("@", "-")) and not chat_id.isdigit():
+        chat_id = "@" + chat_id  # "freelancers_op" -> "@freelancers_op"
     dry = args.dry_run or not token or not chat_id
     if dry and not args.dry_run:
         print("TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not set -> dry run (nothing posted, state not saved)")
+
+    if not dry and not check_telegram(token, chat_id):
+        dry = True
+        print("-> Telegram not usable: checking jobs but NOT posting or saving this run")
 
     state = load_state()
     meta = load_meta()
