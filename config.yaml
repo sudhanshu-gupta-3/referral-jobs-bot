@@ -170,7 +170,7 @@ encouragement_messages:
 show_spots_left_below: 10
 
 # Optional line added at the bottom of every post.
-message_footer: "Join for daily AI-training jobs: @PASTE_YOUR_CHANNEL"
+message_footer: "Join for daily AI-training jobs: @freelancers_op"
 
 platforms:
   mercor:
