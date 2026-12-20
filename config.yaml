@@ -212,5 +212,6 @@ platforms:
     enabled: true
     check_every_minutes: 30   # ~9 pages per check, so not every run
     # Freelance & full-time software/data/design jobs at companies (not AI-training gigs).
-    job_link: "https://app.usebraintrust.com/r/94cf5123f0558cf21fabed406e692778/"
-    invite_link: "PASTE_YOUR_BRAINTRUST_REFERRAL_LINK"
+    # your link is a general sign-up referral, so it goes under each job + in the pinned post
+    job_link: "PASTE"
+    invite_link: "https://app.usebraintrust.com/r/94cf5123f0558cf21fabed406e692778/"
