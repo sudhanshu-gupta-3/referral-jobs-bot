@@ -147,7 +147,7 @@ invite_post:
       link: "PASTE_YOUR_HANDSHAKE_AI_REFERRAL_LINK"
       note: "Remote AI-training projects"
     - name: Turing
-      link: "PASTE_YOUR_TURING_REFERRAL_LINK"
+      link: "https://work.turing.com/r/0xI9fW7pWv"
       note: "Coding & AI-training roles"
     - name: Crossing Hurdles
       link: "PASTE_YOUR_CROSSING_HURDLES_REFERRAL_LINK"
@@ -212,5 +212,5 @@ platforms:
     enabled: true
     check_every_minutes: 30   # ~9 pages per check, so not every run
     # Freelance & full-time software/data/design jobs at companies (not AI-training gigs).
-    job_link: "PASTE"
+    job_link: "https://app.usebraintrust.com/r/94cf5123f0558cf21fabed406e692778/"
     invite_link: "PASTE_YOUR_BRAINTRUST_REFERRAL_LINK"
