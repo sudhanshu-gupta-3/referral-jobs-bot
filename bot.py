@@ -150,7 +150,8 @@ def check_telegram(token: str, chat_id: str) -> bool:
     if member.get("status") != "administrator" or not member.get("can_post_messages", True):
         print(f"[telegram] @{bot_user} is not an admin with 'Post messages' in {chat_id}")
         return False
-    if not member.get("can_pin_messages", False):
+    # in channels pinning is covered by 'edit messages'; can_pin_messages only exists in groups
+    if chat.get("type") != "channel" and not member.get("can_pin_messages", False):
         print(f"[telegram] note: @{bot_user} can't pin in {chat_id} (turn on 'Pin messages')")
     print(f"[telegram] OK: @{bot_user} -> {chat.get('title')} ({chat_id})")
     return True
