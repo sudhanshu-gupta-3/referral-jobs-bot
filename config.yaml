@@ -166,6 +166,23 @@ encouragement_messages:
   - "You've got this! Finish the full application today instead of leaving it for later."
   - "Do it now: resume, profile, assessment. The sooner you finish, the sooner you can start earning."
 
+# ----------------------------------------------------------------------------
+# Weekly posts that help the channel grow.
+#   top_jobs:       "Top 5 highest-paying roles open right now" (remote, open to India)
+#   share_reminder: asks members to forward the channel, with a Share button
+# Use {channel} in text for your channel's @username.
+# ----------------------------------------------------------------------------
+growth_posts:
+  share_text: "Remote AI & tech jobs paying in dollars, posted as soon as they open 👇"
+  top_jobs:
+    enabled: true
+    every_days: 7
+    count: 5
+  share_reminder:
+    enabled: true
+    every_days: 7
+    # text: "🙌 <b>Know someone looking for remote work?</b>\n\nForward {channel} to a friend!"
+
 # Show "Only N spots left" when the platform reports N at or below this (Mercor does).
 show_spots_left_below: 10
 

@@ -17,6 +17,7 @@ import os
 import re
 import sys
 import time
+import urllib.parse
 import zlib
 from pathlib import Path
 
@@ -233,6 +234,121 @@ def maybe_post_invites(cfg: dict, token: str, chat_id: str, dry: bool, force: bo
     print("[invite post] posted and pinned")
 
 
+# ---------------------------------------------------------------- weekly growth posts
+def pay_per_hour(pay: str) -> float | None:
+    """Rough top-of-range hourly rate from strings like '$75-250/hr', '$130k – 165k/yr'."""
+    s = pay.lower().replace(",", "")
+    nums = [float(n) * (1000 if k else 1) for n, k in re.findall(r"(\d+(?:\.\d+)?)\s*(k)?", s.split("(")[0])]
+    if not nums or "$" not in s:
+        return None
+    top = max(nums)
+    if "/hr" in s or "hour" in s:
+        return top
+    if "/yr" in s or "year" in s:
+        return top / 2000
+    if "/month" in s or "month" in s:
+        return top / 160
+    return None  # per task / one-time: not comparable
+
+
+def build_top_jobs_post(cfg: dict, platforms: dict, fetched: dict, n: int) -> tuple[str, dict] | None:
+    cands = []
+    for key, jobs in fetched.items():
+        pcfg = platforms.get(key) or {}
+        for j in jobs:
+            rate = pay_per_hour(j.pay)
+            if rate and wanted(j, cfg, pcfg) and open_to_india(j):
+                cands.append((rate, j, pcfg))
+    cands.sort(key=lambda c: c[0], reverse=True)
+    picked, per_platform, titles = [], {}, set()
+    for rate, j, pcfg in cands:  # max 2 per platform, no repeated titles
+        if per_platform.get(j.platform, 0) >= 2 or j.title.lower() in titles:
+            continue
+        picked.append((j, pcfg))
+        per_platform[j.platform] = per_platform.get(j.platform, 0) + 1
+        titles.add(j.title.lower())
+        if len(picked) == n:
+            break
+    if not picked:
+        return None
+    e = html.escape
+    lines = [f"🔥 <b>Top {len(picked)} highest-paying roles open right now</b>",
+             "<i>Remote, open to applicants from India</i>", ""]
+    for i, (j, pcfg) in enumerate(picked, 1):
+        link, _ = referral_link(j, pcfg)
+        name = pcfg.get("display_name", j.platform.title())
+        lines.append(f'{i}. <a href="{e(link)}">{e(j.title)}</a>\n    {e(name)} · 💰 {e(j.pay)}')
+    lines += ["", "📤 Know someone who'd want these? Forward this post!"]
+    return "\n".join(lines), share_markup(cfg)
+
+
+def share_markup(cfg: dict) -> dict | None:
+    handle = (cfg.get("_chat_id") or "").lstrip("@")
+    if not handle or handle.lstrip("-").isdigit():
+        return None
+    gp = cfg.get("growth_posts") or {}
+    text = gp.get("share_text") or "Remote AI & tech jobs paying in dollars, posted as soon as they open 👇"
+    url = "https://t.me/share/url?" + urllib.parse.urlencode({"url": f"https://t.me/{handle}", "text": text})
+    return {"inline_keyboard": [[{"text": "📤 Share with a friend", "url": url}]]}
+
+
+def build_share_post(cfg: dict) -> tuple[str, dict | None]:
+    gp = cfg.get("growth_posts") or {}
+    sr = gp.get("share_reminder") or {}
+    handle = cfg.get("_chat_id") or ""
+    text = sr.get("text") or ("🙌 <b>Know someone looking for remote work?</b>\n\n"
+                              "Forward {channel} to a friend, classmate or colleague. Every new job here "
+                              "is posted the moment it opens, so the earlier they join, the better their chances.\n\n"
+                              "Thanks for helping this channel grow! 💙")
+    return text.replace("{channel}", html.escape(handle)), share_markup(cfg)
+
+
+def maybe_post_growth(cfg, platforms, fetched, token, chat_id, dry, force=False) -> None:
+    gp = cfg.get("growth_posts") or {}
+    meta = load_meta()
+    gmeta = meta.setdefault("growth", {})
+    now = time.time()
+    cfg["_chat_id"] = chat_id
+    changed = False
+
+    tj = gp.get("top_jobs") or {}
+    due = now - gmeta.get("top_jobs_at", 0) >= float(tj.get("every_days", 7)) * 86400
+    if tj.get("enabled", True) and (due or force):
+        # platforms checked less often may be missing from this run: fetch them now
+        for key, pcfg in platforms.items():
+            if key not in fetched and (pcfg or {}).get("enabled", True) and key in SOURCES:
+                try:
+                    fetched[key] = SOURCES[key]()
+                except Exception as ex:
+                    print(f"[top jobs] {key} unavailable: {ex}")
+        post = build_top_jobs_post(cfg, platforms, fetched, int(tj.get("count", 5)))
+        if post and dry:
+            print("-" * 60 + "\n[top jobs post]\n" + post[0])
+        elif post:
+            send(token, chat_id, *post)
+            gmeta["top_jobs_at"] = now
+            changed = True
+            print("[top jobs post] posted")
+
+    sr = gp.get("share_reminder") or {}
+    every = float(sr.get("every_days", 7)) * 86400
+    if "share_at" not in gmeta and not force:
+        gmeta["share_at"] = now - every / 2  # first one mid-week, not on the same run as top jobs
+        changed = True
+    elif sr.get("enabled", True) and (force or now - gmeta["share_at"] >= every):
+        text, markup = build_share_post(cfg)
+        if dry:
+            print("-" * 60 + "\n[share reminder]\n" + text)
+        else:
+            send(token, chat_id, text, markup)
+            gmeta["share_at"] = now
+            changed = True
+            print("[share reminder] posted")
+
+    if changed and not dry:
+        save_meta(meta)
+
+
 # ---------------------------------------------------------------- one-off showcase
 def open_to_india(job: Job) -> bool:
     """True if the job looks open to applicants in India (remote with no country limit, or India listed)."""
@@ -319,6 +435,8 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="print instead of posting")
     ap.add_argument("--test", action="store_true", help="post one sample job per platform")
     ap.add_argument("--invite-now", action="store_true", help="post + pin the invite message now")
+    ap.add_argument("--growth-now", action="store_true",
+                    help="post the weekly top-jobs post and share reminder right away")
     ap.add_argument("--showcase", type=int, metavar="N", default=0,
                     help="one-off: post N currently open jobs between a header and a closing message")
     args = ap.parse_args()
@@ -347,6 +465,7 @@ def main() -> int:
 
     state = load_state()
     meta = load_meta()
+    fetched: dict[str, list[Job]] = {}
     to_post: list[tuple[Job, dict]] = []
     failures = 0
 
@@ -373,6 +492,7 @@ def main() -> int:
             print(f"[{key}] 0 jobs returned (site may have changed) - skipping, state kept")
             continue
 
+        fetched[key] = jobs
         if args.test:  # one sample per platform, state untouched
             to_post.append((jobs[0], pcfg))
             continue
@@ -430,6 +550,12 @@ def main() -> int:
             maybe_post_invites(cfg, token, chat_id, dry, force=args.invite_now or args.dry_run)
         except Exception as ex:
             print(f"[invite post] failed: {ex}")
+    if not args.test:
+        try:
+            maybe_post_growth(cfg, platforms, fetched, token, chat_id, dry,
+                              force=args.growth_now or args.dry_run)
+        except Exception as ex:
+            print(f"[growth posts] failed: {ex}")
     print(f"done: {posted} posted{' (dry run)' if dry else ''}")
     return 1 if failures == len([p for p in platforms.values() if (p or {}).get("enabled", True)]) else 0
 
