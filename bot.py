@@ -345,6 +345,26 @@ def maybe_post_growth(cfg, platforms, fetched, token, chat_id, dry, force=False)
             changed = True
             print("[share reminder] posted")
 
+    mo = gp.get("motivation") or {}
+    msgs = [m for m in (mo.get("messages") or []) if m and m.strip()]
+    every = float(mo.get("every_days", 2)) * 86400
+    if mo.get("enabled", True) and msgs:
+        if "motivation_at" not in gmeta and not force:
+            gmeta["motivation_at"] = now - every * 0.75  # first one soon, not on this run
+            changed = True
+        elif force or now - gmeta["motivation_at"] >= every:
+            i = gmeta.get("motivation_next", 0) % len(msgs)  # rotate through the list in order
+            text = html.escape(msgs[i].strip()).replace("{channel}", html.escape(chat_id))
+            text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)  # **bold** -> bold
+            if dry:
+                print("-" * 60 + f"\n[motivation {i + 1}/{len(msgs)}]\n" + text)
+            else:
+                send(token, chat_id, text)
+                gmeta["motivation_at"] = now
+                gmeta["motivation_next"] = i + 1
+                changed = True
+                print(f"[motivation] posted message {i + 1}/{len(msgs)}")
+
     if changed and not dry:
         save_meta(meta)
 

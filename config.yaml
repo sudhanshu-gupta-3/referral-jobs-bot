@@ -182,6 +182,54 @@ growth_posts:
     enabled: true
     every_days: 7
     # text: "🙌 <b>Know someone looking for remote work?</b>\n\nForward {channel} to a friend!"
+  # Encouraging posts to get members to FINISH applications. One is posted
+  # every `every_days`, going through the list in order. **text** = bold.
+  motivation:
+    enabled: true
+    every_days: 2
+    messages:
+      - |
+        ⏰ **Applied but didn't finish? Do it today.**
+
+        On Mercor, micro1 and similar platforms, applying is only step one. The interview or assessment is what gets you selected, and an unfinished application can't be picked.
+
+        Open the job you applied to and complete every step in one sitting. 30 minutes today can turn into weeks of paid work 💪
+      - |
+        🎯 **The AI interview isn't scary. Here's how to ace it:**
+
+        1. Quiet room, good internet, camera on
+        2. Answer with real examples from your work or studies
+        3. Speak clearly; it's fine to pause and think
+        4. Do it the same day you apply, while the role is fresh
+
+        Then hit submit and move on to the next one 🚀
+      - |
+        💡 **Rejected? That's normal. Keep going.**
+
+        Even strong candidates get several "no"s before a "yes". Every platform has many roles, so apply to everything that matches your skills.
+
+        One acceptance is enough to start earning in dollars 💵
+      - |
+        ✅ **Quick checklist before you apply:**
+
+        • Resume updated (PDF)
+        • LinkedIn profile complete
+        • Profile on the platform filled 100%
+        • 30–45 free minutes for the interview/assessment
+
+        Ready? Scroll up, pick a role and finish it today 👆
+      - |
+        🔥 **Roles fill fast.**
+
+        Openings here can close without notice once a role has enough candidates. Finishing every step quickly gives you the best chance before that happens. "I'll do the rest later" often means too late.
+
+        Pick one role from this channel and finish it today ⏳
+      - |
+        📌 **Applied somewhere? Check your email.**
+
+        Platforms send next steps (assessment links, interview invites, onboarding) by email, and they often land in spam/promotions.
+
+        Search your inbox for "Mercor", "micro1", "Braintrust" or "Alignerr" and act on anything pending today 📬
 
 # Show "Only N spots left" when the platform reports N at or below this (Mercor does).
 show_spots_left_below: 10

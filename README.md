@@ -68,7 +68,7 @@ python bot.py --test         # with env vars set: posts 1 sample job per platfor
 - `exclude_keywords` - never post jobs whose title has these (removes mechanical/electrical engineers, medical coders).
 - `max_posts_per_run` - cap per run; extra jobs go out on the next run.
 - `encouragement_messages` - nudge lines added to each post (one per job, rotating).
-- `growth_posts` - weekly "Top 5 highest-paying roles" post and a "share this channel" reminder (with Share button).
+- `growth_posts` - weekly "Top 5 highest-paying roles" post, a "share this channel" reminder (with Share button), and rotating "finish your application today" motivation posts every 2 days.
 - `show_spots_left_below` - show "Only N spots left" when the platform reports it (Mercor).
 - If a platform changes its website, its fetch fails or returns 0 jobs: that platform is
   skipped and the others keep working. Check the Actions log.
