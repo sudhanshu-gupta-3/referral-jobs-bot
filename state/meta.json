@@ -1,20 +1,20 @@
 {
  "growth": {
-  "motivation_at": 1798202476.9692976,
-  "motivation_next": 2,
+  "motivation_at": 1798389301.4544697,
+  "motivation_next": 3,
   "share_at": 1798177713.0315797,
   "top_jobs_at": 1797872082.7692976
  },
  "invite_post": {
-  "message_id": 2,
-  "posted_at": 1797774702.589135
+  "message_id": 82,
+  "posted_at": 1798389301.4541714
  },
  "last_checked": {
-  "alignerr": 1798363896.8497171,
-  "braintrust": 1798363915.7238255,
-  "mercor": 1798363896.1664505,
-  "micro1": 1798241078.5211096,
-  "mindrift": 1798363898.0104628,
-  "outlier": 1798363897.1447308
+  "alignerr": 1798389281.0052965,
+  "braintrust": 1798389299.217206,
+  "mercor": 1798389280.6151357,
+  "micro1": 1798389280.6873572,
+  "mindrift": 1798389282.1057117,
+  "outlier": 1798389281.1201093
  }
 }
